@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full Menu — Golden Era Restaurant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --dark: #141414;
+      --card: #181818;
+      --grey: #2a2a2a;
+      --gold: #d4af37;
+      --light-gold: #e5c158;
+      --cream: #f5f5f0;
+      --muted: rgba(245,245,240,0.5);
+    }
+
+    html { font-size: 62.5%; scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 1.4rem;
+      line-height: 1.6;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* ── HEADER ── */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212,175,55,0.2);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.6rem 4rem;
+    }
+    .site-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; color: var(--gold); letter-spacing: 0.18em;
+    }
+    .back-btn {
+      color: var(--gold); text-decoration: none;
+      font-size: 1.2rem; letter-spacing: 0.12em; text-transform: uppercase;
+      border: 1px solid rgba(212,175,55,0.35); padding: 0.8rem 2.2rem;
+      transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.6rem;
+    }
+    .back-btn:hover {
+      background: var(--gold); color: var(--black);
+      transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212,175,55,0.3);
+    }
+
+    /* ── HERO ── */
+    .menu-hero {
+      text-align: center; padding: 5rem 2rem 4rem;
+      background: linear-gradient(180deg, rgba(212,175,55,0.04) 0%, transparent 100%);
+      border-bottom: 1px solid rgba(212,175,55,0.12);
+      position: relative;
+    }
+    .menu-hero::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 40%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .menu-hero .eyebrow {
+      color: var(--gold); letter-spacing: 0.35em; text-transform: uppercase;
+      font-size: 1.1rem; margin-bottom: 1.2rem; font-weight: 300;
+    }
+    .menu-hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 7vw, 6rem); color: var(--cream);
+      margin-bottom: 1rem; letter-spacing: 0.05em;
+    }
+    .ornament {
+      display: flex; align-items: center; justify-content: center; gap: 1.2rem;
+      margin: 1rem 0 1.6rem;
+    }
+    .ornament-line { height: 1px; width: 60px; background: linear-gradient(90deg, transparent, rgba(212,175,55,0.6)); }
+    .ornament-line.right { background: linear-gradient(90deg, rgba(212,175,55,0.6), transparent); }
+    .ornament span { color: var(--gold); font-size: 1.2rem; }
+    .menu-hero .info {
+      color: var(--muted); font-size: 1.25rem; font-weight: 300; letter-spacing: 0.04em;
+    }
+    .menu-hero .info b { color: var(--gold); font-weight: 400; }
+
+    /* ── TAB NAV ── */
+    .tab-nav {
+      display: flex; flex-wrap: wrap; gap: 0.6rem;
+      padding: 1.8rem 4rem;
+      background: var(--dark);
+      border-bottom: 1px solid rgba(212,175,55,0.1);
+      position: sticky; top: 65px; z-index: 90;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid rgba(212,175,55,0.2);
+      color: var(--muted);
+      padding: 0.8rem 1.8rem;
+      font-size: 1.15rem; letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; font-family: 'Inter', sans-serif;
+      transition: all 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .tab-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: var(--gold); transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s ease; z-index: -1;
+    }
+    .tab-btn:hover { color: var(--black); border-color: var(--gold); transform: translateY(-1px); }
+    .tab-btn:hover::after { transform: scaleX(1); }
+    .tab-btn.active { background: var(--gold); color: var(--black); border-color: var(--gold); font-weight: 500; }
+
+    /* ── CONTENT ── */
+    .content { max-width: 1200px; margin: 0 auto; padding: 4rem 3rem 8rem; }
+
+    /* ── SECTION ── */
+    .menu-section { display: none; animation: fadeUp 0.4s ease; }
+    .menu-section.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4rem); color: var(--gold);
+      margin-bottom: 0.5rem; letter-spacing: 0.03em;
+    }
+    .section-subtitle {
+      color: var(--muted); font-size: 1.2rem;
+      margin-bottom: 3rem; padding-bottom: 1.6rem;
+      border-bottom: 1px solid rgba(212,175,55,0.15);
+    }
+
+    /* ── CATEGORY ── */
+    .cat-block { margin-bottom: 3.5rem; }
+    .cat-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem; color: var(--light-gold);
+      margin-bottom: 1.2rem; padding-bottom: 0.7rem;
+      border-bottom: 1px solid rgba(212,175,55,0.18);
+      text-transform: uppercase; letter-spacing: 0.07em;
+    }
+    .cat-note { color: var(--muted); font-size: 1.1rem; font-style: italic; margin-bottom: 1rem; }
+
+    /* ── ITEM ROW ── */
+    .item-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 0.85rem 1rem; margin: 0 -1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.2s ease; border-radius: 4px; cursor: default;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover {
+      background: rgba(212,175,55,0.06);
+      padding-left: 1.6rem;
+    }
+    .item-row:hover .item-name { color: var(--cream); }
+    .item-row:hover .item-price { color: var(--light-gold); }
+    .item-name { color: rgba(245,245,240,0.75); flex: 1; transition: color 0.2s; }
+    .item-price { color: var(--gold); font-weight: 500; white-space: nowrap; margin-left: 2rem; transition: color 0.2s; }
+
+    /* ── GRIDS ── */
+    .two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .three-col { display: grid; grid-template-columns: repeat(3,1fr); gap: 2.5rem; }
+
+    /* ── COMBO CARD ── */
+    .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.8rem; margin-top: 1rem; }
+    .combo-card {
+      background: var(--card);
+      border: 1px solid rgba(212,175,55,0.1);
+      padding: 2.2rem;
+      transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .combo-card::before {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--light-gold));
+      transform: scaleX(0); transition: transform 0.3s ease;
+    }
+    .combo-card:hover {
+      border-color: rgba(212,175,55,0.45);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(212,175,55,0.12);
+    }
+    .combo-card:hover::before { transform: scaleX(1); }
+    .combo-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; color: var(--gold); margin-bottom: 0.4rem;
+    }
+    .combo-price {
+      font-size: 2rem; color: var(--light-gold); font-weight: 600;
+      float: right; margin-top: -3.4rem;
+    }
+    .combo-items { color: var(--muted); font-size: 1.25rem; line-height: 1.7; clear: both; }
+
+    /* ── DINNER CARD ── */
+    .dinner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .dinner-card {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.1);
+      padding: 2.2rem; transition: all 0.3s ease; position: relative;
+    }
+    .dinner-card::after {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--gold), var(--light-gold));
+      transform: scaleY(0); transition: transform 0.3s ease; transform-origin: bottom;
+    }
+    .dinner-card:hover {
+      border-color: rgba(212,175,55,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 35px rgba(212,175,55,0.1);
+    }
+    .dinner-card:hover::after { transform: scaleY(1); }
+    .dinner-label { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.8rem; }
+    .dinner-label h4 { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); }
+    .dinner-label span { font-size: 2rem; color: var(--light-gold); font-weight: 600; }
+    .dinner-desc { color: var(--muted); font-size: 1.2rem; line-height: 1.8; }
+    .dinner-note { color: rgba(212,175,55,0.45); font-size: 1.1rem; margin-top: 0.6rem; font-style: italic; }
+
+    /* ── KIDS CARD ── */
+    .kids-card {
+      background: linear-gradient(135deg, rgba(212,175,55,0.07), rgba(212,175,55,0.02));
+      border: 1px solid rgba(212,175,55,0.22); padding: 2.5rem; margin-top: 3rem; max-width: 420px;
+      transition: all 0.3s ease;
+    }
+    .kids-card:hover {
+      border-color: rgba(212,175,55,0.5);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(212,175,55,0.1);
+    }
+
+    /* ── VIET COMBINATIONS ── */
+    .combo-viet { display: grid; grid-template-columns: 1fr; gap: 1.6rem; }
+    .combo-viet-card {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.1);
+      padding: 2rem; transition: all 0.3s ease;
+    }
+    .combo-viet-card:hover {
+      border-color: rgba(212,175,55,0.4); transform: translateX(6px);
+      box-shadow: -4px 0 20px rgba(212,175,55,0.08);
+    }
+    .combo-viet-card h4 { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.6rem; margin-bottom: 0.3rem; }
+    .combo-viet-card .price { color: var(--light-gold); font-size: 1.8rem; font-weight: 600; float: right; margin-top: -2.8rem; }
+    .combo-viet-card ul { list-style: none; color: var(--muted); font-size: 1.2rem; line-height: 1.9; margin-top: 0.8rem; }
+    .combo-viet-card ul li::before { content: '· '; color: var(--gold); }
+
+    /* ── BEVERAGE CARDS ── */
+    .bev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .bev-card {
+      background: var(--card); border: 1px solid rgba(212,175,55,0.1);
+      padding: 2.2rem; transition: all 0.3s ease;
+    }
+    .bev-card:hover {
+      border-color: rgba(212,175,55,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px rgba(212,175,55,0.1);
+    }
+    .bev-card h4 {
+      font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.6rem;
+      margin-bottom: 1.2rem; padding-bottom: 0.7rem;
+      border-bottom: 1px solid rgba(212,175,55,0.18);
+    }
+
+    /* ── TAX NOTE ── */
+    .tax-note {
+      color: var(--muted); font-size: 1.1rem; font-style: italic;
+      margin-top: 3rem; padding-top: 1.5rem;
+      border-top: 1px solid rgba(212,175,55,0.1);
+    }
+
+    /* ── ALLERGEN NOTE ── */
+    .allergen-note {
+      color: var(--muted); font-size: 1.2rem; margin-top: 3rem;
+      padding: 1.8rem 2rem; border: 1px solid rgba(212,175,55,0.1);
+      background: var(--card); line-height: 1.7; border-left: 3px solid rgba(212,175,55,0.4);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .dinner-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .site-header { padding: 1.4rem 2rem; }
+      .tab-nav { padding: 1.4rem 2rem; top: 57px; gap: 0.5rem; }
+      .tab-btn { padding: 0.7rem 1.2rem; font-size: 1.1rem; }
+      .content { padding: 3rem 1.6rem 6rem; }
+      .two-col, .three-col, .bev-grid { grid-template-columns: 1fr; }
+      .combo-price { float: none; margin-top: 0.4rem; display: block; }
+      .dinner-label span { font-size: 1.8rem; }
+      .combo-viet-card .price { float: none; margin-top: 0.2rem; display: block; }
+    }
+    @media (max-width: 480px) {
+      .site-header h1 { font-size: 1.8rem; }
+      .back-btn { padding: 0.7rem 1.4rem; font-size: 1.1rem; }
+      .combo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <h1>GOLDEN ERA</h1>
+    <a class="back-btn" href="/" onclick="window.close(); return false;">← Back</a>
+  </header>
+
+  <!-- HERO -->
+  <div class="menu-hero">
+    <p class="eyebrow">Chinese · Vietnamese · Thai</p>
+    <h2>Our Full Menu</h2>
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <span>✦</span>
+      <div class="ornament-line right"></div>
+    </div>
+    <div class="info">
+      529 Main St., Shediac, NB &nbsp;·&nbsp;
+      <b>506-532-6886</b> &nbsp;·&nbsp;
+      Mon 4–8PM &nbsp;·&nbsp; Wed–Sun 11AM–9PM &nbsp;·&nbsp; <span style="color:rgba(245,245,240,0.35)">Tue: Closed</span>
+    </div>
+  </div>
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('numbers', this)">Combos</button>
+    <button class="tab-btn" onclick="showTab('dinner', this)">Dinner</button>
+    <button class="tab-btn" onclick="showTab('chinese', this)">Chinese</button>
+    <button class="tab-btn" onclick="showTab('vietnamese', this)">Vietnamese</button>
+    <button class="tab-btn" onclick="showTab('thai', this)">Thai</button>
+    <button class="tab-btn" onclick="showTab('sides', this)">Sides</button>
+    <button class="tab-btn" onclick="showTab('beverages', this)">Beverages</button>
+  </nav>
+
+  <div class="content">
+
+    <!-- ═══ COMBOS ═══ -->
+    <section class="menu-section active" id="numbers">
+      <h2 class="section-title">Number Combos</h2>
+      <p class="section-subtitle">All combos include Plain Fried Rice &nbsp;·&nbsp; * Prices do not include tax</p>
+
+      <div class="combo-grid">
+        <div class="combo-card"><div class="combo-num">No. 1</div><div class="combo-price">$11.99</div><div class="combo-items">Vegetarian Spring Roll · Plain Chowmein · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 2</div><div class="combo-price">$12.99</div><div class="combo-items">Egg Roll · Chicken Balls · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 3</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Spare Ribs · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 4</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Balls · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 5</div><div class="combo-price">$15.99</div><div class="combo-items">Egg Roll · Spare Ribs · Almond Chicken Soo Guy · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 6</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Chicken Balls · Chicken Chowmein · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 7</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Chicken Balls · Beef Broccoli · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 8</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Chicken Balls · Moo Goo Guy Pan · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 9</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Chowmein · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 10</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Spare Ribs · Beef Broccoli · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 11</div><div class="combo-price">$14.99</div><div class="combo-items">Egg Roll · Spare Ribs · Moo Goo Guy Pan · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 12</div><div class="combo-price">$16.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Balls · Chicken Chowmein · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 13</div><div class="combo-price">$16.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Balls · Beef Broccoli · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 14</div><div class="combo-price">$16.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Balls · Moo Goo Guy Pan · Plain Fried Rice</div></div>
+        <div class="combo-card"><div class="combo-num">No. 15</div><div class="combo-price">$18.99</div><div class="combo-items">Egg Roll · Chicken Balls · Beef Broccoli · Chicken Lomein (Noodle)</div></div>
+        <div class="combo-card"><div class="combo-num">No. 16</div><div class="combo-price">$23.99</div><div class="combo-items">Egg Roll · Spare Ribs · Chicken Balls · Shrimp Balls · Almond Chicken Soo Guy · Chicken Chowmein · Plain Fried Rice</div></div>
+      </div>
+
+      <div class="kids-card">
+        <div class="cat-title" style="border:none;margin-bottom:1.2rem;">✦ Kids Special</div>
+        <div class="item-row"><span class="item-name">Chicken Balls with Fries</span><span class="item-price">$9.50</span></div>
+        <div class="item-row"><span class="item-name">Chicken Balls with Plain Rice</span><span class="item-price">$8.50</span></div>
+        <p style="color:var(--muted);font-size:1.1rem;margin-top:1rem;font-style:italic;">* Plus Tax — Taxes Extra</p>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ DINNER ═══ -->
+    <section class="menu-section" id="dinner">
+      <h2 class="section-title">Family Dinner Specials</h2>
+      <p class="section-subtitle">Wonton Soup add-on +$1.50 each &nbsp;·&nbsp; * Prices do not include tax</p>
+      <div class="dinner-grid">
+        <div class="dinner-card"><div class="dinner-label"><h4>Two A</h4><span>$30.99</span></div><div class="dinner-desc">Egg Roll (2) · Deep Fried Wonton (6) · Chicken Balls (14) · Chicken Chowmein · Plain Fried Rice</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Two B</h4><span>$35.99</span></div><div class="dinner-desc">Egg Roll (2) · Deep Fried Wonton (6) · Chicken Balls (14) · Chicken Chowmein · Plain Fried Rice · <strong style="color:var(--light-gold)">Spare Ribs</strong></div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Three A</h4><span>$39.99</span></div><div class="dinner-desc">Egg Roll (3) · Deep Fried Wonton (9) · Chicken Balls (18) · Chicken Chowmein · Plain Fried Rice</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Three B</h4><span>$47.99</span></div><div class="dinner-desc">Egg Roll (3) · Deep Fried Wonton (9) · Chicken Balls (18) · Chicken Chowmein · Plain Fried Rice · <strong style="color:var(--light-gold)">Spare Ribs</strong></div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Four A</h4><span>$55.99</span></div><div class="dinner-desc">Egg Roll (4) · Deep Fried Wonton (12) · Chicken Balls (18) · Chicken Chowmein · Plain Fried Rice · Spare Ribs</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Four B</h4><span>$59.99</span></div><div class="dinner-desc">Egg Roll (4) · Deep Fried Wonton (12) · Chicken Balls (18) · Plain Fried Rice · Spare Ribs · <strong style="color:var(--light-gold)">Beef Broccoli</strong></div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Five A</h4><span>$70.99</span></div><div class="dinner-desc">Egg Roll (5) · Deep Fried Wonton (15) · Chicken Balls (18) · Plain Fried Rice · Spare Ribs · Chicken Chowmein · Moo Goo Guy Pan · Almond Chicken Soo Guy</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Five B</h4><span>$82.99</span></div><div class="dinner-desc">Egg Roll (5) · Deep Fried Wonton (15) · Chicken Balls (18) · Plain Fried Rice · Spare Ribs · Chicken Chowmein · <strong style="color:var(--light-gold)">Beef Broccoli</strong> · Almond Chicken Soo Guy</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Six A</h4><span>$96.99</span></div><div class="dinner-desc">Egg Roll (6) · Deep Fried Wonton (18) · Chicken Balls (18) · Plain Fried Rice · Spare Ribs · Beef Macaroni · Chicken Chowmein · Almond Chicken Soo Guy (2) · Moo Goo Guy Pan</div></div>
+        <div class="dinner-card"><div class="dinner-label"><h4>Six B</h4><span>$96.99</span></div><div class="dinner-desc">Egg Roll (6) · Deep Fried Wonton (18) · Chicken Balls (18) · Plain Fried Rice · Spare Ribs · Beef Broccoli · Chicken Chowmein · Almond Chicken Soo Guy (2) · Chicken Lomein</div></div>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ CHINESE ═══ -->
+    <section class="menu-section" id="chinese">
+      <h2 class="section-title">Chinese</h2>
+      <p class="section-subtitle">* Prices do not include tax</p>
+      <div class="two-col">
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Soup</div>
+            <div class="item-row"><span class="item-name">Wonton Soup</span><span class="item-price">$6.99</span></div>
+            <div class="item-row"><span class="item-name">Egg Drop Soup</span><span class="item-price">$6.99</span></div>
+            <div class="item-row"><span class="item-name">Hot & Sour Soup</span><span class="item-price">$10.99</span></div>
+            <div class="item-row"><span class="item-name">Noodles Soup</span><span class="item-price">$10.99</span></div>
+            <div class="item-row"><span class="item-name">Special Wonton Soup</span><span class="item-price">$10.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Szechuan</div>
+            <div class="cat-note">Served with steamed rice</div>
+            <div class="item-row"><span class="item-name">Vegetables</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Cantonese Chowmein</div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Ginger Chicken</div>
+            <div class="cat-note">Onion, red & green pepper · served with steamed rice</div>
+            <div class="item-row"><span class="item-name">Ginger Chicken</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">General Tao Chicken</div>
+            <div class="cat-note">Onion, red & green pepper · served with steamed rice</div>
+            <div class="item-row"><span class="item-name">General Tao Chicken</span><span class="item-price">$19.99</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Chop Suey</div>
+            <div class="item-row"><span class="item-name">Vegetables</span><span class="item-price">$12.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork / Tofu</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$17.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Lomein <span style="font-weight:300;font-size:1.2rem;">(Noodle)</span></div>
+            <div class="item-row"><span class="item-name">Plain</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Chowmein</div>
+            <div class="item-row"><span class="item-name">Plain / Vegetables</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork / Tofu</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$17.99</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ VIETNAMESE ═══ -->
+    <section class="menu-section" id="vietnamese">
+      <h2 class="section-title">Vietnamese</h2>
+      <p class="section-subtitle">* Prices do not include tax</p>
+      <div class="two-col">
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Pho Soup</div>
+            <div class="cat-note">Served with rice noodle</div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$16.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Pho Chowfun</div>
+            <div class="cat-note">Served with rice noodle</div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$16.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Vermicelli</div>
+            <div class="cat-note">Served with salad & fish sauce</div>
+            <div class="item-row"><span class="item-name">Plain</span><span class="item-price">$16.99</span></div>
+            <div class="item-row"><span class="item-name">...with Spring Roll (3)</span><span class="item-price">$16.99</span></div>
+            <div class="item-row"><span class="item-name">...with Chicken Skewer (2)</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">...with Beef Skewer (2)</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">...with Chicken & Beef Skewer (2)</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">...with Shrimp Skewer (2)</span><span class="item-price">$19.99</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Combinations</div>
+            <div class="combo-viet">
+              <div class="combo-viet-card">
+                <h4>Combination A</h4><div class="price">$22.99</div>
+                <ul><li>Wonton Soup</li><li>Imperial Roll</li><li>Chicken Skewer (2)</li><li>Salad & Fish Sauce</li><li>Steam Rice</li></ul>
+              </div>
+              <div class="combo-viet-card">
+                <h4>Combination B</h4><div class="price">$22.99</div>
+                <ul><li>Wonton Soup</li><li>Imperial Roll</li><li>Beef Skewer (2)</li><li>Salad & Fish Sauce</li><li>Steam Rice</li></ul>
+              </div>
+              <div class="combo-viet-card">
+                <h4>Combination C</h4><div class="price">$22.99</div>
+                <ul><li>Wonton Soup</li><li>Imperial Roll</li><li>Beef & Chicken Skewer (2)</li><li>Salad & Fish Sauce</li><li>Steam Rice</li></ul>
+              </div>
+              <div class="combo-viet-card">
+                <h4>Combination D</h4><div class="price">$25.99</div>
+                <ul><li>Wonton Soup</li><li>Imperial Roll</li><li>Shrimp, Beef & Chicken Skewer (3)</li><li>Salad & Fish Sauce</li><li>Steam Rice</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ THAI ═══ -->
+    <section class="menu-section" id="thai">
+      <h2 class="section-title">Thai</h2>
+      <p class="section-subtitle">* Prices do not include tax</p>
+      <div class="two-col">
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Thai Soup</div>
+            <div class="cat-note">Served with vermicelli</div>
+            <div class="item-row"><span class="item-name">Tom Yum</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Tom Kha (Coconut Cream)</span><span class="item-price">$15.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Pad Thai</div>
+            <div class="item-row"><span class="item-name">Plain</span><span class="item-price">$14.99</span></div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Curry Soup</div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$17.99</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Thai Chili Basil</div>
+            <div class="cat-note">Served with vermicelli</div>
+            <div class="item-row"><span class="item-name">Vegetables</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Curry</div>
+            <div class="cat-note">Served with rice</div>
+            <div class="item-row"><span class="item-name">Vegetables</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Thai Curry Noodle</div>
+            <div class="item-row"><span class="item-name">Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ SIDES ═══ -->
+    <section class="menu-section" id="sides">
+      <h2 class="section-title">Sides & Extras</h2>
+      <p class="section-subtitle">* Prices do not include tax</p>
+      <div class="two-col">
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Sweet & Sour</div>
+            <div class="item-row"><span class="item-name">French Fries</span><span class="item-price">$6.49</span></div>
+            <div class="item-row"><span class="item-name">Fried Wonton (18)</span><span class="item-price">$6.49</span></div>
+            <div class="item-row"><span class="item-name">Beef Fried Wonton (12)</span><span class="item-price">$8.99</span></div>
+            <div class="item-row"><span class="item-name">Pork Fried Wonton (12)</span><span class="item-price">$8.99</span></div>
+            <div class="item-row"><span class="item-name">Crab Ragoons (12)</span><span class="item-price">$14.99</span></div>
+            <div class="item-row"><span class="item-name">Chicken Balls (18)</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp Balls (14)</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Almond Chicken Soo Guy (3)</span><span class="item-price">$17.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Main Dishes</div>
+            <div class="item-row"><span class="item-name">Pan Fried Noodle Chicken/Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Macaroni Chicken/Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Beef with Broccoli/Chicken/Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Beef & Chinese Vegetables</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Moo Goo Guy Pan</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Almond Chicken Guy Ding</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Pork with BBQ Sauce</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">Singapore Noodle</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">Beef Green Peppers</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">Honey Garlic Spare Ribs</span><span class="item-price">$18.99</span></div>
+            <div class="item-row"><span class="item-name">Lemon Chicken</span><span class="item-price">$18.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Cashew Nut Vegetables</div>
+            <div class="item-row"><span class="item-name">...with Tofu</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">...with Chicken / Beef</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">...with Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="cat-block">
+            <div class="cat-title">Fried Rice</div>
+            <div class="item-row"><span class="item-name">Plain Fried Rice</span><span class="item-price">$11.49</span></div>
+            <div class="item-row"><span class="item-name">Mushroom / Vegetables</span><span class="item-price">$13.99</span></div>
+            <div class="item-row"><span class="item-name">Pork / Chicken / Beef / Tofu</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">Special Fried Rice</span><span class="item-price">$19.99</span></div>
+            <div class="item-row"><span class="item-name">Shrimp Fried Rice</span><span class="item-price">$19.99</span></div>
+            <div class="item-row"><span class="item-name">Steam Rice</span><span class="item-price">$5.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Egg Foo Young</div>
+            <div class="item-row"><span class="item-name">Plain / Vegetables</span><span class="item-price">$15.99</span></div>
+            <div class="item-row"><span class="item-name">...with Chicken/Beef/BBQ Pork</span><span class="item-price">$17.99</span></div>
+            <div class="item-row"><span class="item-name">...with Shrimp</span><span class="item-price">$19.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Sauce <span style="font-weight:300;font-size:1.1rem;">(All homemade)</span></div>
+            <div class="item-row"><span class="item-name">Sweet & Sour Sauce</span><span class="item-price">$0.99</span></div>
+            <div class="item-row"><span class="item-name">Pineapple Sauce</span><span class="item-price">$0.99</span></div>
+            <div class="item-row"><span class="item-name">Plum Sauce</span><span class="item-price">$0.99</span></div>
+            <div class="item-row"><span class="item-name">Gravy Sauce</span><span class="item-price">$0.99</span></div>
+            <div class="item-row"><span class="item-name">Honey Garlic Sauce</span><span class="item-price">$0.99</span></div>
+            <div class="item-row"><span class="item-name">Fish Sauce</span><span class="item-price">$1.99</span></div>
+          </div>
+          <div class="cat-block">
+            <div class="cat-title">Rolls <span style="font-weight:300;font-size:1.1rem;">(per roll)</span></div>
+            <div class="item-row"><span class="item-name">Egg Roll</span><span class="item-price">$2.49</span></div>
+            <div class="item-row"><span class="item-name">Vegetarian Spring Roll</span><span class="item-price">$2.99</span></div>
+            <div class="item-row"><span class="item-name">Imperial Roll</span><span class="item-price">$2.99</span></div>
+            <div class="item-row"><span class="item-name">Spring Roll</span><span class="item-price">$3.49</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="tax-note">* Prices do not include tax</p>
+    </section>
+
+    <!-- ═══ BEVERAGES ═══ -->
+    <section class="menu-section" id="beverages">
+      <h2 class="section-title">Beverages</h2>
+      <p class="section-subtitle">* Prices do not include tax</p>
+      <div class="bev-grid">
+        <div class="bev-card">
+          <h4>Soft Drinks</h4>
+          <div class="item-row"><span class="item-name">Pop (can)</span><span class="item-price">$2.99</span></div>
+          <div class="item-row"><span class="item-name">Bottle Water</span><span class="item-price">$2.99</span></div>
+          <div class="item-row"><span class="item-name">Milk (glass)</span><span class="item-price">$2.99</span></div>
+          <div class="item-row"><span class="item-name">Bottle Juices</span><span class="item-price">$2.99</span></div>
+        </div>
+        <div class="bev-card">
+          <h4>Tea</h4>
+          <div class="item-row"><span class="item-name">Small</span><span class="item-price">$2.99</span></div>
+          <div class="item-row"><span class="item-name">Pot of Tea</span><span class="item-price">$3.99</span></div>
+        </div>
+        <div class="bev-card">
+          <h4>Coffee</h4>
+          <div class="item-row"><span class="item-name">Cup</span><span class="item-price">$2.99</span></div>
+        </div>
+      </div>
+      <div class="allergen-note">
+        ⚠️ Even with precautions, all of our products may have been in contact with allergens such as nuts, seafood, gluten, etc. Please inform your server of any allergies.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

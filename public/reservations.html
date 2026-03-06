@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservations — Golden Era Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --light-gold: #e0c068;
+      --black: #0a0a0a;
+      --dark: #111111;
+      --grey: #2a2a2a;
+      --cream: #f5f0e8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      position: relative;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+    .header-label {
+      color: var(--gold);
+      font-size: 1rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+    }
+    .header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 400;
+      color: var(--cream);
+      letter-spacing: 0.1em;
+    }
+    .header-sub {
+      font-size: 1.1rem;
+      color: rgba(245,240,232,0.4);
+      font-weight: 300;
+      margin-top: 0.5rem;
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+    .stat-card {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 1.2rem 2.5rem;
+      text-align: center;
+      min-width: 140px;
+      transition: border-color 0.3s;
+    }
+    .stat-card:hover { border-color: rgba(201,168,76,0.5); }
+    .stat-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(245,240,232,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-top: 0.3rem;
+      font-weight: 300;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-wrap input {
+      background: var(--dark);
+      border: 1px solid rgba(201,168,76,0.25);
+      color: var(--cream);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1rem;
+      font-weight: 300;
+      padding: 0.7rem 1.2rem 0.7rem 2.8rem;
+      outline: none;
+      width: 260px;
+      transition: border-color 0.3s;
+    }
+    .search-wrap input::placeholder { color: rgba(245,240,232,0.25); }
+    .search-wrap input:focus { border-color: rgba(201,168,76,0.6); }
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      opacity: 0.6;
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+    .btn {
+      padding: 0.7rem 1.6rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s;
+    }
+    .btn-refresh {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold);
+    }
+    .btn-refresh:hover {
+      background: rgba(201,168,76,0.1);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    /* Table wrapper */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(201,168,76,0.15);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    thead {
+      background: var(--dark);
+      border-bottom: 1px solid rgba(201,168,76,0.3);
+    }
+    thead th {
+      padding: 1.1rem 1.4rem;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.2s, padding 0.2s;
+    }
+    tbody tr:hover { background: rgba(201,168,76,0.06); }
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 1rem 1.4rem;
+      font-size: 1rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.8);
+      vertical-align: middle;
+    }
+
+    .td-name {
+      font-weight: 500;
+      color: var(--cream);
+      font-size: 1.05rem;
+    }
+    .td-phone a {
+      color: var(--gold);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .td-phone a:hover { color: var(--light-gold); }
+
+    .party-badge {
+      display: inline-block;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 0.85rem;
+      padding: 0.2rem 0.7rem;
+      letter-spacing: 0.05em;
+    }
+
+    .notes-cell {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: rgba(245,240,232,0.45);
+      font-style: italic;
+    }
+    .notes-cell:hover {
+      white-space: normal;
+      overflow: visible;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid rgba(220,50,50,0.3);
+      color: rgba(220,80,80,0.7);
+      padding: 0.4rem 0.9rem;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-delete:hover {
+      background: rgba(220,50,50,0.15);
+      border-color: rgba(220,80,80,0.7);
+      color: #e05555;
+      transform: translateY(-1px);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 5rem 2rem;
+    }
+    .empty-ornament {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      color: rgba(201,168,76,0.3);
+      margin-bottom: 1rem;
+    }
+    .empty-state p {
+      color: rgba(245,240,232,0.35);
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--dark);
+      border: 1px solid var(--gold);
+      color: var(--cream);
+      padding: 1rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 300;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 4rem;
+      color: var(--gold);
+      font-size: 1rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      font-weight: 300;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* Error */
+    .error-state {
+      text-align: center;
+      padding: 4rem;
+      color: #e05555;
+      font-size: 1rem;
+    }
+    .error-state .retry {
+      margin-top: 1rem;
+      display: inline-block;
+      color: var(--gold);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem; }
+      .search-wrap input { width: 100%; }
+      .controls { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <p class="header-label">Admin Dashboard</p>
+    <h1>Reservations</h1>
+    <p class="header-sub">Golden Era Restaurant &nbsp;·&nbsp; Shediac, NB</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-number" id="stat-total">—</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="stat-today">—</div>
+      <div class="stat-label">Today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="stat-upcoming">—</div>
+      <div class="stat-label">Upcoming</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">&#9906;</span>
+      <input type="text" id="search-input" placeholder="Search name or phone..." oninput="renderTable()" />
+    </div>
+    <button class="btn btn-refresh" onclick="loadReservations()">&#8635; Refresh</button>
+  </div>
+
+  <div id="table-container"></div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = 'http://localhost:3001/api/reservations';
+    let allRows = [];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${months[+m - 1]} ${+d}, ${y}`;
+    }
+
+    function updateStats(rows) {
+      const today = new Date().toISOString().split('T')[0];
+      const todayCount = rows.filter(r => r.date === today).length;
+      const upcomingCount = rows.filter(r => r.date >= today).length;
+      document.getElementById('stat-total').textContent = rows.length;
+      document.getElementById('stat-today').textContent = todayCount;
+      document.getElementById('stat-upcoming').textContent = upcomingCount;
+    }
+
+    function renderTable() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const filtered = allRows.filter(r =>
+        r.name.toLowerCase().includes(query) ||
+        r.phone.toLowerCase().includes(query)
+      );
+
+      const container = document.getElementById('table-container');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-ornament">✦</div>
+            <p>${allRows.length === 0 ? 'No reservations yet.' : 'No results match your search.'}</p>
+          </div>`;
+        return;
+      }
+
+      const rows = filtered.map(r => `
+        <tr id="row-${r.id}">
+          <td class="td-name">${escHtml(r.name)}</td>
+          <td class="td-phone"><a href="tel:${escHtml(r.phone)}">${escHtml(r.phone)}</a></td>
+          <td>${formatDate(r.date)}</td>
+          <td>${escHtml(r.time)}</td>
+          <td><span class="party-badge">${r.party_size} ${r.party_size == 1 ? 'person' : 'people'}</span></td>
+          <td class="notes-cell" title="${escHtml(r.notes || '')}">${escHtml(r.notes || '—')}</td>
+          <td>${new Date(r.created_at).toLocaleDateString('en-CA')}</td>
+          <td><button class="btn-delete" onclick="deleteRow(${r.id})">Remove</button></td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Party</th>
+                <th>Notes</th>
+                <th>Booked On</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function deleteRow(id) {
+      if (!confirm('Remove this reservation?')) return;
+      try {
+        await fetch(`${API}/${id}`, { method: 'DELETE' });
+        allRows = allRows.filter(r => r.id !== id);
+        updateStats(allRows);
+        renderTable();
+        showToast('Reservation removed.');
+      } catch {
+        showToast('Could not delete — is the server running?');
+      }
+    }
+
+    async function loadReservations() {
+      const container = document.getElementById('table-container');
+      container.innerHTML = '<div class="loading">Loading ...</div>';
+      try {
+        const res = await fetch(API);
+        if (!res.ok) throw new Error();
+        allRows = await res.json();
+        updateStats(allRows);
+        renderTable();
+      } catch {
+        container.innerHTML = `
+          <div class="error-state">
+            Could not connect to the reservation server.<br/>
+            Make sure <code>node server.js</code> is running on port 3001.
+            <div><span class="retry" onclick="loadReservations()">Try again</span></div>
+          </div>`;
+      }
+    }
+
+    loadReservations();
+  </script>
+</body>
+</html>
